@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app_links/app_links.dart';
@@ -6,18 +7,20 @@ import 'package:window_manager/window_manager.dart';
 import 'providers/magnet_provider.dart';
 import 'screens/home_screen.dart';
 
+/// 창 옵션을 적용해 창을 띄운 뒤 앱을 시작한다.
+/// macOS는 플러그인의 center가 다중 모니터에서 커서 좌표를 잘못 변환해 창을 화면 밖에 둘 수 있어,
+/// 위치 결정을 네이티브(MainFlutterWindow.swift)에 맡기고 여기서는 center를 끈다.
+/// 투명 배경·타이틀바 스타일 옵션은 macOS 창을 불투명하지 않게 만들어 타이틀바가 비치므로 지정하지 않는다.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await windowManager.ensureInitialized();
 
-  const windowOptions = WindowOptions(
-    size: Size(650, 450),
-    minimumSize: Size(500, 350),
-    center: true,
-    backgroundColor: Colors.transparent,
+  final windowOptions = WindowOptions(
+    size: const Size(650, 450),
+    minimumSize: const Size(500, 350),
+    center: !Platform.isMacOS,
     skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.normal,
     title: 'MagnetCopy',
   );
 
